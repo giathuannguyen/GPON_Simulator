@@ -119,11 +119,13 @@ DATABASES = {
 
 if IS_VERCEL:
     DATABASES["default"]["CONN_MAX_AGE"] = 0
-    DATABASES["default"]["OPTIONS"]["ssl"] = {
-        "check_hostname": True
-    }
-    DATABASES["default"]["OPTIONS"]["ssl_verify_cert"] = True
-    DATABASES["default"]["OPTIONS"]["ssl_verify_identity"] = True
+    DATABASES["default"]["OPTIONS"].update({
+        "ssl": {
+            "check_hostname": False
+        },
+        "ssl_verify_cert": False,
+        "ssl_verify_identity": False,
+    })
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
