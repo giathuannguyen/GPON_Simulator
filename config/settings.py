@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+IS_VERCEL = os.getenv("VERCEL") == "1"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -24,7 +25,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+DEBUG = not IS_VERCEL and os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -35,6 +36,11 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+
+if IS_VERCEL:
+    for host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")):
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
 
 # Application definition
 
@@ -110,6 +116,10 @@ DATABASES = {
     }
 }
 
+
+if IS_VERCEL:
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["OPTIONS"]["ssl_mode"] = "REQUIRED"
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -193,7 +203,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 
 # Chỉ bật khi triển khai HTTPS
-ENABLE_HTTPS = (
+ENABLE_HTTPS = IS_VERCEL or (
     os.getenv("ENABLE_HTTPS", "False").lower()
     == "true"
 )
@@ -211,10 +221,8 @@ SECURE_HSTS_SECONDS = (
 
 LOG_DIR = BASE_DIR / "logs"
 
-LOG_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
+if not IS_VERCEL:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 LOGGING = {
 
@@ -304,3 +312,13 @@ SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https"
 )
+
+if IS_VERCEL:
+    LOGGING["handlers"] = {
+        "console": {"class": "logging.StreamHandler", "level": "WARNING", "formatter": "verbose"}
+    }
+    for logger in LOGGING["loggers"].values():
+        logger["handlers"] = ["console"]
+    CSRF_TRUSTED_ORIGINS += [
+        "https://" + host for host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")) if host
+    ]
