@@ -119,8 +119,11 @@ DATABASES = {
 
 if IS_VERCEL:
     DATABASES["default"]["CONN_MAX_AGE"] = 0
-    DATABASES["default"]["OPTIONS"]["ssl_mode"] = "REQUIRED"
-
+    DATABASES["default"]["OPTIONS"]["ssl"] = {
+        "check_hostname": True
+    }
+    DATABASES["default"]["OPTIONS"]["ssl_verify_cert"] = True
+    DATABASES["default"]["OPTIONS"]["ssl_verify_identity"] = True
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -162,6 +165,9 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+if IS_VERCEL:
+    WHITENOISE_USE_FINDERS = True
+    WHITENOISE_AUTOREFRESH = False
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 # Default primary key field type
