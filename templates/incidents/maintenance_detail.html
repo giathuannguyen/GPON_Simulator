@@ -1,0 +1,423 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết bảo trì{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/incidents.css' %}">
+
+<div class="ic-page">
+
+    <div class="ic-heading">
+
+        <div>
+            <h2>{{ task.code }}</h2>
+            <p>{{ task.title }}</p>
+        </div>
+
+        <a href="{% url 'incidents:maintenance' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Danh sách bảo trì
+
+        </a>
+
+    </div>
+
+    <!-- THÔNG TIN THỜI GIAN -->
+
+    <div class="ic-stats">
+
+        <div class="ic-stat">
+
+            <i class="bi bi-calendar-event text-primary"></i>
+
+            <p>Bắt đầu dự kiến</p>
+
+            <strong>
+                {{ task.scheduled_start|date:"d/m/Y H:i" }}
+            </strong>
+
+        </div>
+
+        <div class="ic-stat">
+
+            <i class="bi bi-calendar-check text-primary"></i>
+
+            <p>Kết thúc dự kiến</p>
+
+            <strong>
+                {{ task.scheduled_end|date:"d/m/Y H:i" }}
+            </strong>
+
+        </div>
+
+        <div class="ic-stat">
+
+            <i class="bi bi-play-circle text-warning"></i>
+
+            <p>Bắt đầu thực tế</p>
+
+            <strong>
+                {{ task.actual_start|date:"d/m/Y H:i"|default:"Chưa bắt đầu" }}
+            </strong>
+
+        </div>
+
+        <div class="ic-stat">
+
+            <i class="bi bi-check-circle text-success"></i>
+
+            <p>Kết thúc thực tế</p>
+
+            <strong>
+                {{ task.actual_end|date:"d/m/Y H:i"|default:"Chưa hoàn thành" }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="row g-3">
+
+        <!-- THÔNG TIN BẢO TRÌ -->
+
+        <div class="col-lg-7">
+
+            <div class="ic-card">
+
+                <h5>
+
+                    <i class="bi bi-info-circle"></i>
+                    Thông tin bảo trì
+
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <tr>
+                            <th>Mã bảo trì</th>
+                            <td>{{ task.code }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Tên công việc</th>
+                            <td>{{ task.title }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Loại bảo trì</th>
+                            <td>{{ task.get_maintenance_type_display }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Khu vực</th>
+                            <td>{{ task.area.name }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Mã thiết bị</th>
+                            <td>{{ task.device_code|default:"—" }}</td>
+                        </tr>
+
+                        <tr>
+
+                            <th>Trạng thái</th>
+
+                            <td>
+
+                                <span class="ic-badge ic-{{ task.status }}">
+
+                                    {{ task.get_status_display }}
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Kỹ thuật viên</th>
+
+                            <td>
+                                {{ task.assigned_to.username|default:"Chưa phân công" }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Ngày tạo</th>
+
+                            <td>
+                                {{ task.created_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Cập nhật lần cuối</th>
+
+                            <td>
+                                {{ task.updated_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+                <h6 class="mt-4">Nội dung bảo trì</h6>
+
+                <p class="ic-text">{{ task.description }}</p>
+
+                {% if task.result %}
+
+                <hr>
+
+                <h6>Kết quả bảo trì</h6>
+
+                <p class="ic-text">{{ task.result }}</p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- XỬ LÝ BẢO TRÌ -->
+
+        <div class="col-lg-5">
+
+            <div class="ic-card">
+
+                <h5>
+
+                    <i class="bi bi-tools"></i>
+                    Thực hiện bảo trì
+
+                </h5>
+
+                {% if task.status == "completed" %}
+
+                    <div class="alert alert-success">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Công việc bảo trì đã hoàn thành.
+
+                    </div>
+
+                {% elif task.status == "cancelled" %}
+
+                    <div class="alert alert-secondary">
+
+                        Lịch bảo trì đã bị hủy.
+
+                    </div>
+
+                {% elif perms.incidents.change_maintenance %}
+
+                    {% if request.user.is_superuser or task.assigned_to_id == request.user.id %}
+
+                        {% if task.status == "scheduled" %}
+
+                        <form method="post"
+                              action="{% url 'incidents:maintenance_action' task.pk %}"
+                              data-confirm="Xác nhận bắt đầu bảo trì?">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="start">
+
+                            <button type="submit"
+                                    class="btn btn-warning w-100">
+
+                                <i class="bi bi-play-circle"></i>
+                                Bắt đầu bảo trì
+
+                            </button>
+
+                        </form>
+
+                        {% if request.user.is_superuser %}
+
+                        <form method="post"
+                              class="mt-3"
+                              action="{% url 'incidents:maintenance_action' task.pk %}"
+                              data-confirm="Bạn có chắc muốn hủy lịch bảo trì?">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="cancel">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100">
+
+                                <i class="bi bi-x-circle"></i>
+                                Hủy lịch bảo trì
+
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                        {% elif task.status == "in_progress" %}
+
+                        <form method="post"
+                              action="{% url 'incidents:maintenance_action' task.pk %}"
+                              data-confirm="Xác nhận hoàn thành bảo trì?">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="complete">
+
+                            {{ complete_form.as_p }}
+
+                            <button type="submit"
+                                    class="btn btn-success w-100">
+
+                                <i class="bi bi-check-circle"></i>
+                                Hoàn thành bảo trì
+
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    {% else %}
+
+                    <p class="text-muted">
+
+                        Bạn không được phân công công việc này.
+
+                    </p>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <p class="text-muted">
+
+                        Bạn không có quyền cập nhật công việc.
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- TIẾN ĐỘ -->
+
+            <div class="ic-card">
+
+                <h5>
+
+                    <i class="bi bi-clock-history"></i>
+                    Tiến độ bảo trì
+
+                </h5>
+
+                <div class="ic-log">
+
+                    <strong>Lập lịch bảo trì</strong>
+
+                    <div>
+
+                        <small>
+                            {{ task.created_at|date:"d/m/Y H:i" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% if task.actual_start %}
+
+                <div class="ic-log">
+
+                    <strong>Bắt đầu thực hiện</strong>
+
+                    <div>
+
+                        <small>
+                            {{ task.actual_start|date:"d/m/Y H:i" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                {% if task.actual_end %}
+
+                <div class="ic-log">
+
+                    <strong>Hoàn thành bảo trì</strong>
+
+                    <div>
+
+                        <small>
+                            {{ task.actual_end|date:"d/m/Y H:i" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                {% if task.status == "cancelled" %}
+
+                <div class="ic-log">
+
+                    <strong class="text-danger">
+                        Đã hủy lịch bảo trì
+                    </strong>
+
+                    <div>
+
+                        <small>
+                            {{ task.updated_at|date:"d/m/Y H:i" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="{% static 'js/incidents.js' %}"></script>
+
+{% endblock %}

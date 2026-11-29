@@ -1,0 +1,493 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - GPON Management{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-content .chart-container {
+        position: relative;
+        height: 350px !important;
+        min-height: 0 !important;
+    }
+</style>
+
+<div class="page-heading">
+
+    <div>
+        <h2>Tổng quan hệ thống</h2>
+        <p>Thống kê và quản lý hạ tầng mạng truy nhập quang GPON</p>
+    </div>
+
+    <span class="system-status">
+        <i class="bi bi-database-check"></i>
+        Dữ liệu hệ thống
+    </span>
+
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    Hệ thống sử dụng dữ liệu mô phỏng phục vụ đồ án tốt nghiệp.
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card blue">
+            <i class="bi bi-geo-alt"></i>
+            <div>
+                <span>Khu vực</span>
+                <h2>{{ total_areas }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card orange">
+            <i class="bi bi-server"></i>
+            <div>
+                <span>Thiết bị OLT</span>
+                <h2>{{ total_olts }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card purple">
+            <i class="bi bi-box-seam"></i>
+            <div>
+                <span>Thiết bị ODF</span>
+                <h2>{{ total_odfs }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card green">
+            <i class="bi bi-diagram-2"></i>
+            <div>
+                <span>Bộ chia quang</span>
+                <h2>{{ total_splitters }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card green">
+            <i class="bi bi-router"></i>
+            <div>
+                <span>Thiết bị ONT</span>
+                <h2>{{ total_onts }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card blue">
+            <i class="bi bi-people"></i>
+            <div>
+                <span>Thuê bao</span>
+                <h2>{{ total_subscribers }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card orange">
+            <i class="bi bi-bezier2"></i>
+            <div>
+                <span>Tuyến cáp quang</span>
+                <h2>{{ total_fibers }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card purple">
+            <i class="bi bi-diagram-3"></i>
+            <div>
+                <span>Kết nối mạng</span>
+                <h2>{{ total_connections }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-7">
+
+        <div class="panel">
+
+            <h5>
+                <i class="bi bi-bar-chart"></i>
+                Thuê bao theo khu vực
+            </h5>
+
+            <div class="chart-container">
+                <canvas id="areaChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-5">
+
+        <div class="panel">
+
+            <h5>
+                <i class="bi bi-pie-chart"></i>
+                Trạng thái thiết bị ONT
+            </h5>
+
+            <div class="chart-container">
+                <canvas id="ontChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h5>
+        <i class="bi bi-table"></i>
+        Thống kê thuê bao theo khu vực
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Khu vực</th>
+                    <th>Số thuê bao</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for area in area_statistics %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ area.area__name }}</td>
+                    <td>{{ area.total }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Chưa có dữ liệu</td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% if perms.alerts.view_alert %}
+
+<div class="mt-4 mb-4">
+
+    <h4 class="mb-3">
+        <i class="bi bi-bell"></i>
+        Thống kê cảnh báo hệ thống
+    </h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-bell fs-3 text-primary"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        Tổng cảnh báo
+                    </p>
+                    <h2>{{ alert_total }}</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-octagon fs-3 text-danger"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        Nghiêm trọng chưa xử lý
+                    </p>
+                    <h2 class="text-danger">
+                        {{ alert_critical }}
+                    </h2>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-clock-history fs-3 text-warning"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        Đang chờ xử lý
+                    </p>
+                    <h2 class="text-warning">
+                        {{ alert_pending }}
+                    </h2>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-check-circle fs-3 text-success"></i>
+                    <p class="text-muted mt-2 mb-1">
+                        Đã xử lý
+                    </p>
+                    <h2 class="text-success">
+                        {{ alert_resolved }}
+                    </h2>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-3">
+
+                <h5 class="mb-0">
+                    Cảnh báo chưa xử lý gần đây
+                </h5>
+
+                <a href="{% url 'alerts:index' %}"
+                   class="btn btn-outline-primary btn-sm">
+                    Xem tất cả
+                </a>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Cảnh báo</th>
+                            <th>Khu vực</th>
+                            <th>Mức độ</th>
+                            <th>Thời gian</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for alert in recent_alerts %}
+
+                        <tr>
+
+                            <td>{{ alert.title }}</td>
+
+                            <td>
+                                {{ alert.area.name|default:"—" }}
+                            </td>
+
+                            <td>
+
+                                {% if alert.severity == "critical" %}
+
+                                <span class="badge bg-danger">
+                                    Nghiêm trọng
+                                </span>
+
+                                {% elif alert.severity == "high" %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Cao
+                                </span>
+
+                                {% elif alert.severity == "warning" %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Cảnh báo
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-info text-dark">
+                                    Thông tin
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ alert.created_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'alerts:detail' alert.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="text-center py-4">
+
+                                <i class="bi bi-check-circle
+                                          text-success fs-3"></i>
+
+                                <p class="mt-2 mb-0">
+                                    Không có cảnh báo chưa xử lý.
+                                </p>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ area_statistics|json_script:"area-data" }}
+{{ active_onts|json_script:"active-data" }}
+{{ fault_onts|json_script:"fault-data" }}
+{{ maintenance_onts|json_script:"maintenance-data" }}
+{{ inactive_onts|json_script:"inactive-data" }}
+
+<script>
+
+    const areaData = JSON.parse(
+        document.getElementById("area-data").textContent
+    );
+
+    const active = JSON.parse(
+        document.getElementById("active-data").textContent
+    );
+
+    const fault = JSON.parse(
+        document.getElementById("fault-data").textContent
+    );
+
+    const maintenance = JSON.parse(
+        document.getElementById("maintenance-data").textContent
+    );
+
+    const inactive = JSON.parse(
+        document.getElementById("inactive-data").textContent
+    );
+
+    new Chart(document.getElementById("areaChart"), {
+        type: "bar",
+        data: {
+            labels: areaData.map(item => item.area__name),
+            datasets: [{
+                label: "Số thuê bao",
+                data: areaData.map(item => item.total),
+                backgroundColor: "#2563eb",
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("ontChart"), {
+        type: "doughnut",
+        data: {
+            labels: [
+                "Hoạt động",
+                "Sự cố",
+                "Bảo trì",
+                "Ngừng hoạt động"
+            ],
+            datasets: [{
+                data: [active, fault, maintenance, inactive],
+                backgroundColor: [
+                    "#16a34a",
+                    "#dc2626",
+                    "#f59e0b",
+                    "#64748b"
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+</script>
+
+{% endblock %}

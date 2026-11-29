@@ -1,0 +1,20 @@
+# Bảo mật thông tin
+.env
+
+# Môi trường Python
+venv/
+__pycache__/
+*.pyc
+
+# Nhật ký hệ thống
+logs/
+
+# Sao lưu dữ liệu
+backups/
+
+# File tĩnh được thu thập
+staticfiles/
+
+# Cấu hình IDE
+.vscode/
+.idea/

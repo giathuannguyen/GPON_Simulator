@@ -1,0 +1,213 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quản lý sự cố GPON{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/incidents.css' %}">
+
+<div class="ic-page">
+
+    <div class="ic-heading">
+        <div>
+            <h2>Quản lý sự cố</h2>
+            <p>Theo dõi và xử lý sự cố hạ tầng mạng GPON</p>
+        </div>
+
+        {% if perms.incidents.add_incident %}
+        <a href="{% url 'incidents:create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Tạo phiếu sự cố
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="ic-stats">
+
+        <div class="ic-stat">
+            <i class="bi bi-clipboard-data text-primary"></i>
+            <p>Tổng sự cố</p>
+            <h2>{{ stats.total }}</h2>
+        </div>
+
+        <div class="ic-stat">
+            <i class="bi bi-exclamation-circle text-danger"></i>
+            <p>Mới tiếp nhận</p>
+            <h2>{{ stats.new }}</h2>
+        </div>
+
+        <div class="ic-stat">
+            <i class="bi bi-tools text-warning"></i>
+            <p>Đã phân công / Đang xử lý</p>
+            <h2>{{ stats.processing }}</h2>
+        </div>
+
+        <div class="ic-stat">
+            <i class="bi bi-check-circle text-success"></i>
+            <p>Đã khắc phục / Đóng</p>
+            <h2>{{ stats.completed }}</h2>
+        </div>
+
+    </div>
+
+    <div class="ic-card">
+
+        <form method="get" class="ic-filter">
+
+            <input type="text"
+                   name="q"
+                   value="{{ keyword }}"
+                   class="form-control"
+                   placeholder="Tìm mã, tên sự cố, thiết bị...">
+
+            <select name="status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+
+                {% for value, label in status_choices %}
+                <option value="{{ value }}"
+                    {% if status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="priority" class="form-select">
+                <option value="">Tất cả mức độ</option>
+
+                {% for value, label in priority_choices %}
+                <option value="{{ value }}"
+                    {% if priority == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button class="btn btn-primary">
+                <i class="bi bi-search"></i> Tìm kiếm
+            </button>
+
+            <a href="{% url 'incidents:index' %}"
+               class="btn btn-outline-secondary">
+                Đặt lại
+            </a>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Mã sự cố</th>
+                        <th>Tên sự cố</th>
+                        <th>Khu vực</th>
+                        <th>Ưu tiên</th>
+                        <th>Trạng thái</th>
+                        <th>Kỹ thuật viên</th>
+                        <th>Ngày tạo</th>
+                        <th>Chi tiết</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in page %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ item.code }}</strong>
+                        </td>
+
+                        <td>
+                            {{ item.title }}
+                            <div class="small text-muted">
+                                {{ item.device_code }}
+                            </div>
+                        </td>
+
+                        <td>{{ item.area.name }}</td>
+
+                        <td>
+                            <span class="ic-badge ic-{{ item.priority }}">
+                                {{ item.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="ic-badge ic-{{ item.status }}">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.assigned_to.username|default:"Chưa phân công" }}
+                        </td>
+
+                        <td>
+                            {{ item.created_at|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'incidents:detail' item.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox fs-2"></i>
+                            <p class="mt-2 mb-0">
+                                Chưa có phiếu sự cố.
+                            </p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <small>
+                Trang {{ page.number }}/{{ page.paginator.num_pages }}
+            </small>
+
+            <div class="btn-group">
+
+                {% if page.has_previous %}
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="?page={{ page.previous_page_number }}&q={{ keyword|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}">
+                    Trước
+                </a>
+                {% endif %}
+
+                {% if page.has_next %}
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="?page={{ page.next_page_number }}&q={{ keyword|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}">
+                    Sau
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

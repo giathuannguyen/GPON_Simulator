@@ -1,0 +1,282 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết tài khoản{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+
+<div class="ac-page">
+
+    <div class="ac-heading">
+
+        <div>
+            <h2>Chi tiết tài khoản</h2>
+            <p>Thông tin cá nhân và công việc được giao</p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            {% if is_technician %}
+
+            <a href="{% url 'accounts:user_update' account.pk %}"
+               class="btn btn-primary">
+
+                <i class="bi bi-pencil-square"></i>
+                Cập nhật
+
+            </a>
+
+            {% endif %}
+
+            <a href="{% url 'accounts:user_list' %}"
+               class="btn btn-outline-secondary">
+
+                Quay lại
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="ac-card">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div class="ac-avatar ac-avatar-large">
+                <i class="bi bi-person"></i>
+            </div>
+
+            <div>
+
+                <h4>{{ account.username }}</h4>
+
+                <p class="mb-2">
+                    {{ account.last_name }} {{ account.first_name }}
+                </p>
+
+                {% if account.is_superuser %}
+
+                <span class="ac-badge ac-admin">
+                    Quản trị viên
+                </span>
+
+                {% elif is_technician %}
+
+                <span class="ac-badge ac-technician">
+                    Kỹ thuật viên
+                </span>
+
+                {% endif %}
+
+                {% if account.is_active %}
+
+                <span class="ac-badge ac-active">
+                    Hoạt động
+                </span>
+
+                {% else %}
+
+                <span class="ac-badge ac-inactive">
+                    Đã khóa
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <tr>
+                    <th>Tên đăng nhập</th>
+                    <td>{{ account.username }}</td>
+                </tr>
+
+                <tr>
+                    <th>Họ và tên</th>
+                    <td>{{ account.last_name }} {{ account.first_name }}</td>
+                </tr>
+
+                <tr>
+                    <th>Email</th>
+                    <td>{{ account.email|default:"—" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Ngày tạo tài khoản</th>
+                    <td>{{ account.date_joined|date:"d/m/Y H:i" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Đăng nhập lần cuối</th>
+                    <td>
+                        {{ account.last_login|date:"d/m/Y H:i"|default:"Chưa đăng nhập" }}
+                    </td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="ac-stats">
+
+        <div class="ac-stat">
+            <i class="bi bi-clipboard-data text-primary"></i>
+            <p>Sự cố được giao</p>
+            <h2>{{ stats.total_incidents }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-tools text-warning"></i>
+            <p>Sự cố chưa hoàn thành</p>
+            <h2>{{ stats.pending_incidents }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-check-circle text-success"></i>
+            <p>Sự cố đã khắc phục / đóng</p>
+            <h2>{{ stats.completed_incidents }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-calendar-check text-primary"></i>
+            <p>Bảo trì đã hoàn thành</p>
+            <h2>
+                {{ stats.completed_maintenance }}/{{ stats.total_maintenance }}
+            </h2>
+        </div>
+
+    </div>
+
+    <div class="ac-card">
+
+        <h5 class="mb-3">Sự cố được phân công gần đây</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+                        <th>Mã sự cố</th>
+                        <th>Tên sự cố</th>
+                        <th>Trạng thái</th>
+                        <th>Chi tiết</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_incidents %}
+
+                    <tr>
+
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.get_status_display }}</td>
+
+                        <td>
+
+                            <a href="{% url 'incidents:detail' item.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Xem
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Chưa được phân công sự cố.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="ac-card">
+
+        <h5 class="mb-3">Công việc bảo trì gần đây</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+                        <th>Mã bảo trì</th>
+                        <th>Công việc</th>
+                        <th>Trạng thái</th>
+                        <th>Chi tiết</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_maintenance %}
+
+                    <tr>
+
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.get_status_display }}</td>
+
+                        <td>
+
+                            <a href="{% url 'incidents:maintenance_detail' item.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Xem
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Chưa được phân công bảo trì.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

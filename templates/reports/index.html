@@ -1,0 +1,238 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trung tâm báo cáo GPON{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+
+<div class="rp-page">
+
+    <!-- TIÊU ĐỀ -->
+
+    <div class="rp-heading">
+
+        <div>
+
+            <h2>Trung tâm báo cáo</h2>
+
+            <p>
+                Thống kê và xuất báo cáo hệ thống mạng GPON
+            </p>
+
+        </div>
+
+        <a href="{% url 'reports:download' 'all' %}"
+           class="btn btn-success">
+
+            <i class="bi bi-file-earmark-excel"></i>
+            Xuất toàn bộ Excel
+
+        </a>
+
+    </div>
+
+    <div class="alert alert-info">
+
+        <i class="bi bi-info-circle"></i>
+
+        Báo cáo được tổng hợp từ cơ sở dữ liệu
+        của hệ thống đồ án GPON.
+
+        Không phải dữ liệu vận hành thực tế
+        của FPT Telecom.
+
+    </div>
+
+    <!-- THỐNG KÊ -->
+
+    <div class="rp-stats">
+
+        <div class="rp-stat">
+
+            <i class="bi bi-geo-alt text-primary"></i>
+
+            <p>Khu vực quản lý</p>
+
+            <h2>{{ summary.areas }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-router text-primary"></i>
+
+            <p>Thiết bị ONT</p>
+
+            <h2>{{ summary.onts }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-people text-success"></i>
+
+            <p>Tổng thuê bao</p>
+
+            <h2>{{ summary.subscribers }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-diagram-3 text-warning"></i>
+
+            <p>Tuyến cáp quang</p>
+
+            <h2>{{ summary.fibers }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-hdd-network text-primary"></i>
+
+            <p>Lượt mô phỏng</p>
+
+            <h2>{{ summary.simulations }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-bell text-danger"></i>
+
+            <p>Tổng cảnh báo</p>
+
+            <h2>{{ summary.alerts }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-tools text-warning"></i>
+
+            <p>Tổng sự cố</p>
+
+            <h2>{{ summary.incidents }}</h2>
+
+        </div>
+
+        <div class="rp-stat">
+
+            <i class="bi bi-calendar-check text-success"></i>
+
+            <p>Công việc bảo trì</p>
+
+            <h2>{{ summary.maintenance }}</h2>
+
+        </div>
+
+    </div>
+
+    <!-- BIỂU ĐỒ -->
+
+    <div class="rp-chart-grid">
+
+        <div class="rp-card">
+
+            <h5 class="mb-3">
+
+                <i class="bi bi-pie-chart"></i>
+                Phân bố thiết bị GPON
+
+            </h5>
+
+            <div class="rp-chart">
+
+                <canvas id="reportDeviceChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="rp-card">
+
+            <h5 class="mb-3">
+
+                <i class="bi bi-bar-chart"></i>
+                Thống kê hoạt động hệ thống
+
+            </h5>
+
+            <div class="rp-chart">
+
+                <canvas id="reportOperationChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DANH SÁCH BÁO CÁO -->
+
+    <h4 class="mb-3 mt-3">
+
+        <i class="bi bi-folder2-open"></i>
+        Danh mục báo cáo
+
+    </h4>
+
+    <div class="rp-report-grid">
+
+        {% for report in reports %}
+
+        <div class="rp-report-item">
+
+            <div class="rp-report-icon">
+
+                <i class="bi {{ report.icon }}"></i>
+
+            </div>
+
+            <h5>{{ report.name }}</h5>
+
+            <p>{{ report.description }}</p>
+
+            <div class="rp-report-actions">
+
+                <a href="{% url 'reports:detail' report.key %}"
+                   class="btn btn-outline-primary btn-sm">
+
+                    <i class="bi bi-eye"></i>
+                    Xem báo cáo
+
+                </a>
+
+                <a href="{% url 'reports:download' report.key %}"
+                   class="btn btn-outline-success btn-sm">
+
+                    <i class="bi bi-download"></i>
+                    Excel
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{{ chart_data|json_script:"reportChartData" }}
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="{% static 'js/reports.js' %}"></script>
+
+{% endblock %}

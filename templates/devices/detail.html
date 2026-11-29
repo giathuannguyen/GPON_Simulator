@@ -1,0 +1,37 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h2>Chi tiết {{ title }}</h2>
+        <p>{{ object }}</p>
+    </div>
+
+    <a href="{% url 'devices:list' device_type %}"
+       class="btn btn-outline-secondary">
+        Quay lại
+    </a>
+
+</div>
+
+<div class="panel">
+
+    <table class="table align-middle">
+
+        {% for item in details %}
+        <tr>
+            <th style="width: 35%">
+                {{ item.label|capfirst }}
+            </th>
+            <td>{{ item.value }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</div>
+
+{% endblock %}

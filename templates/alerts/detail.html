@@ -1,0 +1,279 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết cảnh báo{% endblock %}
+
+{% if perms.incidents.add_incident and perms.incidents.view_incident %}
+
+    {% if alert.status != "resolved" and alert.source == "system" and alert.area_id %}
+
+    <div class="card mt-3 mb-4">
+
+        <div class="card-body">
+
+            <h5>
+                <i class="bi bi-tools"></i>
+                Tạo phiếu xử lý sự cố
+            </h5>
+
+            <p>
+                Chuyển thông tin cảnh báo sang chức năng
+                quản lý sự cố để phân công kỹ thuật viên.
+            </p>
+
+            <form method="post"
+                  action="{% url 'incidents:from_alert' alert.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-danger">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Tạo phiếu sự cố
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+{% endif %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/alerts.css' %}">
+
+<div class="al-page">
+
+    <div class="al-heading">
+
+        <div>
+
+            <h2>Chi tiết cảnh báo #{{ alert.id }}</h2>
+
+            <p>{{ alert.title }}</p>
+
+        </div>
+
+        <a href="{% url 'alerts:index' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+
+        </a>
+
+    </div>
+
+    <div class="al-card">
+
+        <h5>Thông tin cảnh báo</h5>
+
+        <div class="table-responsive">
+
+            <table class="al-table">
+
+                <tr>
+                    <th>Tiêu đề</th>
+                    <td>{{ alert.title }}</td>
+                </tr>
+
+                <tr>
+                    <th>Mã đối tượng</th>
+                    <td>{{ alert.device_code }}</td>
+                </tr>
+
+                <tr>
+                    <th>Khu vực</th>
+                    <td>{{ alert.area.name|default:"—" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Mức độ</th>
+
+                    <td>
+
+                        <span class="al-badge al-{{ alert.severity }}">
+
+                            {{ alert.get_severity_display }}
+
+                        </span>
+
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Trạng thái</th>
+
+                    <td>
+
+                        <span class="al-badge al-{{ alert.status }}">
+
+                            {{ alert.get_status_display }}
+
+                        </span>
+
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Nguồn cảnh báo</th>
+                    <td>{{ alert.get_source_display }}</td>
+                </tr>
+
+                <tr>
+                    <th>ONT bị ảnh hưởng</th>
+
+                    <td>
+                        {{ alert.affected_onts|default_if_none:"Chưa xác định" }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Thời gian phát hiện</th>
+                    <td>
+                        {{ alert.created_at|date:"d/m/Y H:i:s" }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Người xử lý</th>
+                    <td>
+                        {{ alert.handled_by.username|default:"Chưa có" }}
+                    </td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="al-card">
+
+        <h5>Nội dung cảnh báo</h5>
+
+        <p class="mb-0">
+
+            {{ alert.description }}
+
+        </p>
+
+    </div>
+
+    {% if perms.alerts.change_alert %}
+
+        {% if alert.status == "new" %}
+
+        <div class="al-card">
+
+            <h5>Tiếp nhận cảnh báo</h5>
+
+            <form method="post"
+                  action="{% url 'alerts:acknowledge' alert.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-warning">
+
+                    <i class="bi bi-person-check"></i>
+                    Tiếp nhận xử lý
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+        {% if alert.status != "resolved" %}
+
+        <div class="al-card">
+
+            <h5>Xử lý cảnh báo</h5>
+
+            <form method="post"
+                  action="{% url 'alerts:resolve' alert.id %}"
+                  id="resolveForm">
+
+                {% csrf_token %}
+
+                <label class="form-label">
+
+                    Nội dung và phương án xử lý
+
+                </label>
+
+                <textarea name="resolution_note"
+                          class="form-control"
+                          rows="5"
+                          required
+                          placeholder="Nhập kết quả kiểm tra và phương án khắc phục..."></textarea>
+
+                <button type="submit"
+                        class="btn btn-success mt-3">
+
+                    <i class="bi bi-check-circle"></i>
+                    Hoàn tất xử lý
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    {% if alert.status == "resolved" %}
+
+    <div class="al-card">
+
+        <h5>Kết quả xử lý</h5>
+
+        <p>
+
+            <strong>Người xử lý:</strong>
+
+            {{ alert.handled_by.username|default:"—" }}
+
+        </p>
+
+        <p>
+
+            <strong>Thời gian:</strong>
+
+            {{ alert.resolved_at|date:"d/m/Y H:i:s" }}
+
+        </p>
+
+        <div class="al-resolution">
+
+            {{ alert.resolution_note|linebreaksbr }}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="{% static 'js/alerts.js' %}"></script>
+
+{% endblock %}

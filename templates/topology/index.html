@@ -1,0 +1,275 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sơ đồ mạng GPON{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/topology.css' %}">
+
+<div class="tp-page">
+
+    <!-- TIÊU ĐỀ -->
+
+    <div class="tp-heading">
+        <h2>Sơ đồ mạng GPON</h2>
+        <p>Quản lý và trực quan hóa hạ tầng mạng quang</p>
+    </div>
+
+    <!-- THANH CÔNG CỤ -->
+
+    <div class="tp-card">
+
+        <div class="tp-toolbar">
+
+            <select id="areaFilter" class="form-select">
+
+                <option value="">Tất cả khu vực</option>
+
+                {% for area in areas %}
+
+                <option value="{{ area.id }}">
+                    {{ area.name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button id="zoomIn"
+                    class="btn btn-outline-primary"
+                    title="Phóng to">
+
+                <i class="bi bi-zoom-in"></i>
+
+            </button>
+
+            <button id="zoomOut"
+                    class="btn btn-outline-primary"
+                    title="Thu nhỏ">
+
+                <i class="bi bi-zoom-out"></i>
+
+            </button>
+
+            <button id="fitGraph"
+                    class="btn btn-outline-primary">
+
+                <i class="bi bi-arrows-fullscreen"></i>
+                Vừa khung
+
+            </button>
+
+            <button id="autoLayout"
+                    class="btn btn-outline-secondary">
+
+                <i class="bi bi-diagram-3"></i>
+                Sắp xếp
+
+            </button>
+
+            <button id="clearHighlight"
+                    class="btn btn-outline-secondary">
+
+                Bỏ đánh dấu
+
+            </button>
+
+            {% if perms.topology.change_networknode %}
+
+            <button id="savePositions"
+                    class="btn btn-success">
+
+                <i class="bi bi-save"></i>
+                Lưu vị trí
+
+            </button>
+
+            {% endif %}
+
+            <button id="exportPNG"
+                    class="btn btn-warning">
+
+                <i class="bi bi-download"></i>
+                Xuất PNG
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- THÔNG BÁO -->
+
+    <div id="graphMessage"></div>
+
+    <!-- THỐNG KÊ -->
+
+    <div class="tp-stat-grid">
+
+        <div class="tp-stat">
+
+            <div class="tp-icon tp-blue">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            <div>
+                <div class="tp-label">Tổng số nút mạng</div>
+                <div class="tp-value" id="nodeCount">0</div>
+            </div>
+
+        </div>
+
+        <div class="tp-stat">
+
+            <div class="tp-icon tp-orange">
+                <i class="bi bi-bezier2"></i>
+            </div>
+
+            <div>
+                <div class="tp-label">Tổng số kết nối</div>
+                <div class="tp-value" id="edgeCount">0</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SƠ ĐỒ MẠNG VÀ THÔNG TIN -->
+
+    <div class="tp-grid">
+
+        <div class="tp-card tp-graph-card">
+
+            <h5>
+                <i class="bi bi-diagram-3"></i>
+                Sơ đồ kết nối mạng
+            </h5>
+
+            <div id="cy"
+                 data-url="{% url 'topology:data' %}"
+                 data-save-url="{% url 'topology:save_positions' %}">
+            </div>
+
+            <!-- CHÚ THÍCH -->
+
+            <div class="tp-legend">
+
+                <span>
+                    <b style="background:#2563eb"></b>
+                    OLT/PON
+                </span>
+
+                <span>
+                    <b style="background:#0f766e"></b>
+                    ODF
+                </span>
+
+                <span>
+                    <b style="background:#ea580c"></b>
+                    Splitter
+                </span>
+
+                <span>
+                    <b style="background:#16a34a"></b>
+                    ONT
+                </span>
+
+                <span>
+                    <b style="background:#dc2626"></b>
+                    Sự cố
+                </span>
+
+                <span>
+                    <b style="background:#ca8a04"></b>
+                    Bảo trì
+                </span>
+
+                <span>
+                    <b style="background:#64748b"></b>
+                    Ngừng hoạt động
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- THÔNG TIN THIẾT BỊ -->
+
+        <div class="tp-card tp-detail">
+
+            <h5>
+                <i class="bi bi-info-circle"></i>
+                Thông tin chi tiết
+            </h5>
+
+            <div id="deviceInfo">
+
+                Chọn một thiết bị hoặc tuyến cáp
+                trên sơ đồ để xem thông tin.
+
+            </div>
+
+            <hr>
+
+            <button id="highlightPath"
+                    class="btn btn-primary w-100"
+                    disabled>
+
+                <i class="bi bi-signpost-split"></i>
+                Đường truyền đến OLT
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- HƯỚNG DẪN -->
+
+    <div class="tp-card">
+
+        <h5>
+            <i class="bi bi-question-circle"></i>
+            Hướng dẫn sử dụng
+        </h5>
+
+        <div class="tp-guide">
+
+            <p>• Chọn khu vực để lọc sơ đồ mạng.</p>
+
+            <p>• Cuộn chuột để phóng to hoặc thu nhỏ.</p>
+
+            <p>• Kéo thả để thay đổi vị trí thiết bị nếu có quyền chỉnh sửa.</p>
+
+            <p>• Nhấn vào thiết bị để xem thông tin chi tiết.</p>
+
+            <p>• Chọn ONT và nhấn Đường truyền đến OLT.</p>
+
+            <p>• Nhấn Lưu vị trí để lưu sơ đồ vào MySQL nếu có quyền.</p>
+
+            <p>• Nhấn Xuất PNG để tải ảnh sơ đồ mạng.</p>
+
+        </div>
+
+    </div>
+
+    <form id="csrfForm" hidden>
+        {% csrf_token %}
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+<script src="{% static 'js/topology.js' %}"></script>
+
+{% endblock %}

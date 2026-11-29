@@ -1,0 +1,268 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Lịch sử mô phỏng GPON
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-clock-history"></i>
+                Lịch sử mô phỏng sự cố
+            </h3>
+
+            <p class="text-secondary mb-0">
+                Quản lý kết quả mô phỏng mạng GPON
+            </p>
+        </div>
+
+        <a href="{% url 'simulation:fault_simulation' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+            Mô phỏng mới
+
+        </a>
+
+    </div>
+
+    <!-- Bộ lọc -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Tìm kiếm
+                        </label>
+
+                        <input type="text"
+                               name="q"
+                               value="{{ keyword }}"
+                               class="form-control"
+                               placeholder="Mã, tên thiết bị hoặc người thực hiện">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Loại sự cố
+                        </label>
+
+                        <select name="type"
+                                class="form-select">
+
+                            <option value="">
+                                Tất cả loại sự cố
+                            </option>
+
+                            {% for value, label in fault_types %}
+
+                            <option value="{{ value }}"
+                                {% if selected_type == value %}
+                                    selected
+                                {% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button class="btn btn-primary w-100">
+
+                            <i class="bi bi-search"></i>
+                            Tìm kiếm
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Danh sách lịch sử -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header py-3">
+
+            <strong>
+                Danh sách mô phỏng ({{ total }})
+            </strong>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Loại sự cố</th>
+                        <th>Đối tượng</th>
+                        <th>ONT ảnh hưởng</th>
+                        <th>Thuê bao</th>
+                        <th>Tỷ lệ</th>
+                        <th>Người thực hiện</th>
+                        <th>Thời gian</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for history in page_obj %}
+
+                    <tr>
+
+                        <td>#{{ history.pk }}</td>
+
+                        <td>
+                            {{ history.get_fault_type_display }}
+                        </td>
+
+                        <td>
+
+                            <strong>
+                                {{ history.target_code }}
+                            </strong>
+
+                            <div class="small text-secondary">
+                                {{ history.target_name }}
+                            </div>
+
+                        </td>
+
+                        <td class="text-danger fw-bold">
+                            {{ history.affected_onts }}
+                        </td>
+
+                        <td>
+                            {{ history.affected_subscribers }}
+                        </td>
+
+                        <td>
+                            {{ history.affected_percent|floatformat:2 }}%
+                        </td>
+
+                        <td>
+                            {{ history.user.username|default:"Đã xóa" }}
+                        </td>
+
+                        <td>
+                            {{ history.created_at|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'simulation:fault_history_detail' history.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye"></i>
+                                Chi tiết
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="9"
+                            class="text-center text-secondary py-5">
+
+                            Chưa có dữ liệu mô phỏng.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Phân trang -->
+
+        <div class="card-footer">
+
+            <div class="d-flex justify-content-between
+                        align-items-center">
+
+                <span class="text-secondary">
+
+                    Trang {{ page_obj.number }}
+                    / {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                <div class="btn-group">
+
+                    {% if page_obj.has_previous %}
+
+                    <a class="btn btn-outline-secondary btn-sm"
+                       href="?page={{ page_obj.previous_page_number }}&q={{ keyword|urlencode }}&type={{ selected_type|urlencode }}">
+
+                        Trang trước
+
+                    </a>
+
+                    {% endif %}
+
+                    {% if page_obj.has_next %}
+
+                    <a class="btn btn-outline-secondary btn-sm"
+                       href="?page={{ page_obj.next_page_number }}&q={{ keyword|urlencode }}&type={{ selected_type|urlencode }}">
+
+                        Trang sau
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

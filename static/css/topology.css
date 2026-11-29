@@ -1,0 +1,291 @@
+
+/* =====================================
+   GIAO DIỆN SƠ ĐỒ MẠNG GPON
+===================================== */
+
+.tp-page {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+
+    --tp-bg: #ffffff;
+    --tp-text: #172b4d;
+    --tp-muted: #64748b;
+    --tp-border: #dfe5ed;
+}
+
+/* TIÊU ĐỀ */
+
+.tp-heading {
+    margin-bottom: 24px;
+}
+
+.tp-heading h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.tp-heading p {
+    color: var(--tp-muted);
+    margin: 0;
+}
+
+/* KHUNG NỘI DUNG */
+
+.tp-card {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 22px;
+    margin-bottom: 20px;
+    background: var(--tp-bg);
+    color: var(--tp-text);
+    border: 1px solid var(--tp-border);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.tp-card h5 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* THANH CÔNG CỤ */
+
+.tp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.tp-toolbar select {
+    width: 210px;
+    min-height: 40px;
+}
+
+.tp-toolbar button {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+/* THỐNG KÊ */
+
+.tp-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tp-stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--tp-bg);
+    border: 1px solid var(--tp-border);
+    border-radius: 12px;
+}
+
+.tp-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    font-size: 26px;
+    flex-shrink: 0;
+}
+
+.tp-blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.tp-orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.tp-label {
+    color: var(--tp-muted);
+    font-size: 14px;
+}
+
+.tp-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--tp-text);
+}
+
+/* BỐ CỤC SƠ ĐỒ */
+
+.tp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.tp-graph-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* CYTOSCAPE */
+
+#cy {
+    display: block;
+    position: relative;
+    width: 100% !important;
+    height: 550px !important;
+    min-height: 550px !important;
+    max-height: 550px !important;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--tp-border);
+    border-radius: 10px;
+    background-color: #f8fafc;
+
+    background-image:
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+
+    background-size: 20px 20px;
+}
+
+/* CHÚ THÍCH */
+
+.tp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.tp-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tp-legend b {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+/* THÔNG TIN THIẾT BỊ */
+
+.tp-detail {
+    align-self: start;
+    overflow-wrap: anywhere;
+}
+
+#deviceInfo {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--tp-muted);
+}
+
+.tp-page .info-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tp-border);
+}
+
+.tp-page .info-row small {
+    display: block;
+    color: var(--tp-muted);
+    margin-bottom: 5px;
+}
+
+.tp-page .info-row strong {
+    display: block;
+    color: var(--tp-text);
+    overflow-wrap: anywhere;
+}
+
+/* HƯỚNG DẪN */
+
+.tp-guide p {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--tp-muted);
+}
+
+.tp-guide p:last-child {
+    margin-bottom: 0;
+}
+
+/* DARK MODE */
+
+.dark-mode .tp-page,
+[data-bs-theme="dark"] .tp-page {
+    --tp-bg: #1e293b;
+    --tp-text: #f1f5f9;
+    --tp-muted: #94a3b8;
+    --tp-border: #334155;
+}
+
+.dark-mode #cy,
+[data-bs-theme="dark"] #cy {
+    background-color: #0f172a;
+
+    background-image:
+        radial-gradient(#334155 1px, transparent 1px);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1200px) {
+
+    .tp-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .tp-heading h2 {
+        font-size: 24px;
+    }
+
+    .tp-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tp-toolbar select {
+        width: 100%;
+    }
+
+    .tp-card {
+        padding: 15px;
+    }
+
+    #cy {
+        height: 450px !important;
+        min-height: 450px !important;
+        max-height: 450px !important;
+    }
+
+}

@@ -1,0 +1,39 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h2>Xác nhận xóa</h2>
+</div>
+
+<div class="panel">
+
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+
+        Bạn có chắc chắn muốn xóa
+        <strong>{{ object }}</strong> không?
+    </div>
+
+    <p>Thao tác này không thể hoàn tác.</p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i>
+            Xác nhận xóa
+        </button>
+
+        <a href="{% url 'devices:list' device_type %}"
+           class="btn btn-secondary">
+            Hủy bỏ
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

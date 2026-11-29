@@ -1,0 +1,908 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Mô phỏng suy hao quang{% endblock %}
+
+{% block content %}
+
+<style>
+    .ob-page {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        --ob-bg: #ffffff;
+        --ob-text: #172b4d;
+        --ob-muted: #64748b;
+        --ob-border: #dfe5ed;
+    }
+
+    .ob-heading {
+        margin-bottom: 24px;
+    }
+
+    .ob-heading h2 {
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .ob-heading p {
+        color: var(--ob-muted);
+        margin: 0;
+    }
+
+    .ob-card {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        padding: 24px;
+        margin-bottom: 20px;
+        background: var(--ob-bg);
+        color: var(--ob-text);
+        border: 1px solid var(--ob-border);
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+    .ob-card h5 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .ob-form {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 1.5fr 1fr;
+        align-items: end;
+        gap: 16px;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ob-form label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .ob-form input,
+    .ob-form select,
+    .ob-form button {
+        width: 100%;
+        min-height: 42px;
+    }
+
+    .ob-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .ob-stat {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 22px;
+        background: var(--ob-bg);
+        border: 1px solid var(--ob-border);
+        border-radius: 12px;
+        min-width: 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,.03);
+    }
+
+    .ob-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        font-size: 25px;
+    }
+
+    .ob-blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .ob-orange {
+        background: #ffedd5;
+        color: #ea580c;
+    }
+
+    .ob-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+
+    .ob-green {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .ob-stat-label {
+        font-size: 13px;
+        color: var(--ob-muted);
+        margin-bottom: 5px;
+    }
+
+    .ob-stat-value {
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--ob-text);
+    }
+
+    .ob-path {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .ob-node {
+        display: inline-block;
+        padding: 9px 12px;
+        background: #2563eb;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .ob-arrow {
+        color: var(--ob-muted);
+    }
+
+    .ob-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    .ob-table th,
+    .ob-table td {
+        padding: 13px 15px;
+        border: 1px solid var(--ob-border);
+        color: var(--ob-text);
+    }
+
+    .ob-table th {
+        background: rgba(100,116,139,.08);
+        font-weight: 600;
+    }
+
+    .ob-table tr:hover {
+        background: rgba(100,116,139,.04);
+    }
+
+    .ob-total {
+        font-weight: 700;
+        background: rgba(37,99,235,.06);
+    }
+
+    .ob-chart {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 340px !important;
+        min-height: 0 !important;
+        max-height: 340px !important;
+    }
+
+    #budgetChart {
+        max-height: 340px !important;
+    }
+
+    .ob-note {
+        color: var(--ob-muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 12px;
+    }
+
+    .ob-empty {
+        padding: 30px;
+        text-align: center;
+        color: var(--ob-muted);
+    }
+
+    .ob-empty i {
+        display: block;
+        font-size: 40px;
+        margin-bottom: 12px;
+        color: #94a3b8;
+    }
+
+    .dark-mode .ob-page,
+    [data-bs-theme="dark"] .ob-page {
+        --ob-bg: #1e293b;
+        --ob-text: #f1f5f9;
+        --ob-muted: #94a3b8;
+        --ob-border: #334155;
+    }
+
+    @media (max-width: 1200px) {
+        .ob-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ob-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .ob-stat-grid,
+        .ob-form {
+            grid-template-columns: 1fr;
+        }
+
+        .ob-card {
+            padding: 16px;
+        }
+
+        .ob-heading h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="ob-page">
+
+    <!-- TIÊU ĐỀ -->
+
+    <div class="ob-heading">
+        <h2>Mô phỏng suy hao quang GPON</h2>
+        <p>
+            Phân tích quỹ công suất quang từ OLT đến ONT
+        </p>
+    </div>
+
+    <!-- FORM TÍNH TOÁN -->
+
+    <div class="ob-card">
+
+        <form method="get" class="ob-form">
+
+            <div>
+                <label>Thiết bị ONT</label>
+
+                <select name="ont"
+                        class="form-select"
+                        required>
+
+                    <option value="">Chọn thiết bị ONT</option>
+
+                    {% for ont in onts %}
+
+                    <option value="{{ ont.id }}"
+                        {% if selected_ont == ont.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+
+                        {{ ont.code }} - {{ ont.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label>Lớp quang</label>
+
+                <select name="class" class="form-select">
+
+                    <option value="B+"
+                        {% if optical_class == "B+" %}
+                            selected
+                        {% endif %}>
+
+                        B+ (13 - 28 dB)
+
+                    </option>
+
+                    <option value="C+"
+                        {% if optical_class == "C+" %}
+                            selected
+                        {% endif %}>
+
+                        C+ (17 - 32 dB)
+
+                    </option>
+
+                </select>
+            </div>
+
+            <div>
+                <label>Dự phòng (dB)</label>
+
+                <input type="number"
+                       name="margin"
+                       class="form-control"
+                       min="0"
+                       max="10"
+                       step="0.1"
+                       value="{{ margin }}"
+                       required>
+            </div>
+
+            <div>
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-calculator"></i>
+                    Tính toán
+
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- THÔNG BÁO LỖI -->
+
+    {% if error %}
+
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ error }}
+    </div>
+
+    {% endif %}
+
+    <!-- KẾT QUẢ TÍNH TOÁN -->
+
+    {% if result %}
+
+    {% if result.passed and result.path_active %}
+
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill"></i>
+
+        Suy hao nằm trong giới hạn thiết kế đã chọn.
+    </div>
+
+    {% elif result.passed %}
+
+    <div class="alert alert-warning">
+        Suy hao đạt giới hạn thiết kế nhưng đường truyền
+        có thành phần không hoạt động.
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-danger">
+        <i class="bi bi-x-circle-fill"></i>
+
+        Suy hao không đạt giới hạn thiết kế đã chọn.
+    </div>
+
+    {% endif %}
+
+    {% if not result.path_active %}
+
+    <div class="alert alert-warning">
+
+        <strong>Cảnh báo đường truyền:</strong>
+
+        {% for warning in result.warnings %}
+
+        <div>{{ warning }}</div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+    <!-- THẺ THỐNG KÊ -->
+
+    <div class="ob-stat-grid">
+
+        <div class="ob-stat">
+
+            <div class="ob-icon ob-blue">
+                <i class="bi bi-bezier2"></i>
+            </div>
+
+            <div>
+                <div class="ob-stat-label">
+                    Chiều dài cáp
+                </div>
+
+                <div class="ob-stat-value">
+                    {{ result.distance }} km
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ob-stat">
+
+            <div class="ob-icon ob-orange">
+                <i class="bi bi-arrow-down"></i>
+            </div>
+
+            <div>
+                <div class="ob-stat-label">
+                    Downstream
+                </div>
+
+                <div class="ob-stat-value">
+                    {{ result.physical_down }} dB
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ob-stat">
+
+            <div class="ob-icon ob-purple">
+                <i class="bi bi-arrow-up"></i>
+            </div>
+
+            <div>
+                <div class="ob-stat-label">
+                    Upstream
+                </div>
+
+                <div class="ob-stat-value">
+                    {{ result.physical_up }} dB
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ob-stat">
+
+            <div class="ob-icon ob-green">
+                <i class="bi bi-router"></i>
+            </div>
+
+            <div>
+                <div class="ob-stat-label">
+                    Công suất thu ONT dự kiến
+                </div>
+
+                <div class="ob-stat-value">
+                    {{ result.ont_rx }} dBm
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- THÔNG TIN ĐƯỜNG TRUYỀN -->
+
+    <div class="ob-card">
+
+        <h5>
+            <i class="bi bi-diagram-3"></i>
+            Thông tin đường truyền
+        </h5>
+
+        <p>
+            <strong>OLT:</strong> {{ result.olt }}
+
+            &nbsp; | &nbsp;
+
+            <strong>PON:</strong> {{ result.pon }}
+
+            &nbsp; | &nbsp;
+
+            <strong>ONT:</strong> {{ result.ont }}
+        </p>
+
+        <p class="mb-0">
+
+            Số mối hàn:
+            <strong>{{ result.splice_count }}</strong>
+
+            &nbsp; | &nbsp;
+
+            Số đầu nối:
+            <strong>{{ result.connector_count }}</strong>
+
+            &nbsp; | &nbsp;
+
+            Số bộ chia:
+            <strong>{{ result.splitter_count }}</strong>
+
+        </p>
+
+        <div class="ob-path">
+
+            {% for node in result.path %}
+
+            <span class="ob-node">
+                {{ node }}
+            </span>
+
+            {% if not forloop.last %}
+
+            <i class="bi bi-arrow-right ob-arrow"></i>
+
+            {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- BẢNG SUY HAO -->
+
+    <div class="ob-card">
+
+        <h5>
+            <i class="bi bi-table"></i>
+            Bảng phân tích suy hao quang
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="ob-table">
+
+                <thead>
+                    <tr>
+                        <th>Thành phần</th>
+                        <th>Downstream (1490 nm)</th>
+                        <th>Upstream (1310 nm)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Suy hao sợi quang</td>
+                        <td>{{ result.fiber_down }} dB</td>
+                        <td>{{ result.fiber_up }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Suy hao mối hàn</td>
+                        <td>{{ result.splice_loss }} dB</td>
+                        <td>{{ result.splice_loss }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Suy hao đầu nối</td>
+                        <td>{{ result.connector_loss }} dB</td>
+                        <td>{{ result.connector_loss }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Suy hao Splitter</td>
+                        <td>{{ result.splitter_loss }} dB</td>
+                        <td>{{ result.splitter_loss }} dB</td>
+                    </tr>
+
+                    <tr class="ob-total">
+                        <td>Tổng suy hao vật lý</td>
+                        <td>{{ result.physical_down }} dB</td>
+                        <td>{{ result.physical_up }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Dự phòng kỹ thuật</td>
+                        <td>{{ result.margin }} dB</td>
+                        <td>{{ result.margin }} dB</td>
+                    </tr>
+
+                    <tr class="ob-total">
+                        <td>Tổng suy hao thiết kế</td>
+                        <td>{{ result.design_down }} dB</td>
+                        <td>{{ result.design_up }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Giới hạn suy hao tối đa</td>
+                        <td>{{ result.budget_max }} dB</td>
+                        <td>{{ result.budget_max }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Quỹ công suất còn lại</td>
+                        <td>{{ result.remaining_down }} dB</td>
+                        <td>{{ result.remaining_up }} dB</td>
+                    </tr>
+
+                    <tr>
+                        <td>Công suất phát</td>
+                        <td>{{ result.olt_tx }} dBm</td>
+
+                        <td>
+                            {% if result.ont_tx != None %}
+                                {{ result.ont_tx }} dBm
+                            {% else %}
+                                Chưa có dữ liệu
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Công suất thu dự kiến</td>
+                        <td>{{ result.ont_rx }} dBm</td>
+
+                        <td>
+                            {% if result.olt_rx != None %}
+                                {{ result.olt_rx }} dBm
+                            {% else %}
+                                Chưa có dữ liệu
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- BIỂU ĐỒ -->
+
+    <div class="ob-card">
+
+        <h5>
+            <i class="bi bi-bar-chart"></i>
+            Biểu đồ suy hao quang
+        </h5>
+
+        <div class="ob-chart">
+            <canvas id="budgetChart"></canvas>
+        </div>
+
+        <div id="obChartError"
+             class="text-danger mt-2">
+        </div>
+
+    </div>
+
+    <!-- CHI TIẾT THÀNH PHẦN -->
+
+    <div class="ob-card">
+
+        <h5>
+            <i class="bi bi-list-check"></i>
+            Chi tiết từng thành phần
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="ob-table">
+
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Loại</th>
+                        <th>Chiều dài (km)</th>
+                        <th>Downstream (dB)</th>
+                        <th>Upstream (dB)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in result.details %}
+
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.type }}</td>
+                        <td>{{ item.distance }}</td>
+                        <td>{{ item.down }}</td>
+                        <td>{{ item.up }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="ob-note">
+
+            <i class="bi bi-info-circle"></i>
+
+            Kết quả được tính từ dữ liệu mô phỏng.
+            Công suất thu dự kiến không thay thế kết quả
+            đo thực tế bằng thiết bị đo công suất quang.
+            Đánh giá lớp quang chỉ dựa trên giới hạn
+            suy hao ODN đã chọn.
+
+        </div>
+
+    </div>
+
+    {% elif not error %}
+
+    <!-- TRẠNG THÁI CHƯA TÍNH TOÁN -->
+
+    <div class="ob-card ob-empty">
+
+        <i class="bi bi-calculator"></i>
+
+        <h5>Chưa có kết quả tính toán</h5>
+
+        <p class="mb-0">
+            Chọn thiết bị ONT và nhấn Tính toán
+            để phân tích suy hao đường truyền.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{{ block.super }}
+
+{% if result %}
+
+{{ result|json_script:"budget-data" }}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("budgetChart");
+
+    const source = document.getElementById("budget-data");
+
+    if (!canvas || !source) return;
+
+    if (typeof Chart === "undefined") {
+
+        document.getElementById("obChartError").textContent =
+            "Không tải được Chart.js. Hãy kiểm tra Internet.";
+
+        return;
+    }
+
+    const data = JSON.parse(source.textContent);
+
+    new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: [
+                "Downstream",
+                "Upstream"
+            ],
+
+            datasets: [
+
+                {
+                    label: "Sợi quang",
+                    data: [
+                        data.fiber_down,
+                        data.fiber_up
+                    ],
+                    backgroundColor: "#2563eb"
+                },
+
+                {
+                    label: "Mối hàn",
+                    data: [
+                        data.splice_loss,
+                        data.splice_loss
+                    ],
+                    backgroundColor: "#7c3aed"
+                },
+
+                {
+                    label: "Đầu nối",
+                    data: [
+                        data.connector_loss,
+                        data.connector_loss
+                    ],
+                    backgroundColor: "#0f766e"
+                },
+
+                {
+                    label: "Splitter",
+                    data: [
+                        data.splitter_loss,
+                        data.splitter_loss
+                    ],
+                    backgroundColor: "#ea580c"
+                },
+
+                {
+                    label: "Dự phòng",
+                    data: [
+                        data.margin,
+                        data.margin
+                    ],
+                    backgroundColor: "#eab308"
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                x: {
+                    stacked: true
+                },
+
+                y: {
+                    stacked: true,
+                    beginAtZero: true,
+                    suggestedMax: data.budget_max,
+
+                    title: {
+                        display: true,
+                        text: "Suy hao (dB)"
+                    }
+                }
+
+            },
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            return context.dataset.label
+                                + ": "
+                                + context.parsed.y.toFixed(2)
+                                + " dB";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endif %}
+
+{% endblock %}

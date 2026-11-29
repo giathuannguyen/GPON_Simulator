@@ -1,0 +1,261 @@
+
+.al-page {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+
+    --al-bg: #ffffff;
+    --al-text: #172b4d;
+    --al-muted: #64748b;
+    --al-border: #dfe5ed;
+}
+
+.al-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.al-heading h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.al-heading p {
+    color: var(--al-muted);
+    margin-bottom: 0;
+}
+
+.al-card {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 24px;
+    margin-bottom: 20px;
+    background: var(--al-bg);
+    color: var(--al-text);
+    border: 1px solid var(--al-border);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.al-card h5 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.al-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.al-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    min-width: 0;
+    background: var(--al-bg);
+    border: 1px solid var(--al-border);
+    border-radius: 12px;
+}
+
+.al-stat small {
+    display: block;
+    color: var(--al-muted);
+    margin-bottom: 5px;
+}
+
+.al-stat strong {
+    display: block;
+    font-size: 28px;
+    color: var(--al-text);
+}
+
+.al-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    font-size: 24px;
+    border-radius: 12px;
+}
+
+.al-blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.al-red {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.al-orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.al-green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.al-filter {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.al-filter label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.al-filter input,
+.al-filter select,
+.al-filter button,
+.al-filter a {
+    min-height: 40px;
+}
+
+.al-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.al-table th,
+.al-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--al-border);
+    color: var(--al-text);
+    vertical-align: middle;
+}
+
+.al-table th {
+    background: rgba(100, 116, 139, .08);
+    font-weight: 600;
+}
+
+.al-table tbody tr:hover {
+    background: rgba(100, 116, 139, .05);
+}
+
+.al-muted {
+    font-size: 12px;
+    color: var(--al-muted);
+    margin-top: 5px;
+}
+
+.al-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.al-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.al-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.al-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.al-info {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.al-new {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.al-acknowledged {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.al-resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.al-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.al-resolution {
+    padding: 18px;
+    border-left: 4px solid #16a34a;
+    background: rgba(22, 163, 74, .08);
+    border-radius: 6px;
+}
+
+.dark-mode .al-page,
+[data-bs-theme="dark"] .al-page {
+    --al-bg: #1e293b;
+    --al-text: #f1f5f9;
+    --al-muted: #94a3b8;
+    --al-border: #334155;
+}
+
+@media (max-width: 1200px) {
+
+    .al-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .al-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .al-stats,
+    .al-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .al-heading h2 {
+        font-size: 24px;
+    }
+
+    .al-card {
+        padding: 15px;
+    }
+
+}

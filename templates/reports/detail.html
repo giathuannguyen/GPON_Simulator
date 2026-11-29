@@ -1,0 +1,231 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Báo cáo {{ title }}{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+
+<div class="rp-page">
+
+    <div class="rp-heading">
+
+        <div>
+
+            <h2>Báo cáo {{ title }}</h2>
+
+            <p>
+                Xem dữ liệu thống kê chi tiết
+                của hệ thống GPON
+            </p>
+
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{% url 'reports:download' report_type %}"
+               class="btn btn-success">
+
+                <i class="bi bi-file-earmark-excel"></i>
+                Xuất Excel
+
+            </a>
+
+            <a href="{% url 'reports:index' %}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Quay lại
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if report_type == "optical" %}
+
+    <div class="alert alert-info">
+
+        Ngân sách quang B+:
+        13–28 dB, dự phòng thiết kế 3 dB.
+
+        Kết quả được tính toán từ mô hình,
+        không phải công suất đo thực tế.
+
+    </div>
+
+    {% endif %}
+
+    <div class="rp-card">
+
+        <form method="get" class="rp-filter">
+
+            <input type="text"
+                   name="q"
+                   value="{{ keyword }}"
+                   class="form-control"
+                   placeholder="Tìm kiếm dữ liệu báo cáo...">
+
+            <button class="btn btn-primary">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            <a href="{% url 'reports:detail' report_type %}"
+               class="btn btn-outline-secondary">
+
+                Đặt lại
+
+            </a>
+
+        </form>
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap mb-3">
+
+            <strong>
+                Tổng kết quả: {{ total }}
+            </strong>
+
+            <small class="text-muted">
+                File Excel chứa toàn bộ dữ liệu báo cáo.
+            </small>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>STT</th>
+
+                        {% for header in headers %}
+
+                        <th>{{ header }}</th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in page %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ page.start_index|add:forloop.counter0 }}
+
+                        </td>
+
+                        {% for value in row %}
+
+                        <td>
+
+                            {% if value == "Đạt" or value == "Hoạt động" or value == "Hoàn thành" %}
+
+                            <span class="text-success fw-semibold">
+
+                                {{ value }}
+
+                            </span>
+
+                            {% elif value == "Không đạt" or value == "Khẩn cấp" or value == "Có gián đoạn" %}
+
+                            <span class="text-danger fw-semibold">
+
+                                {{ value }}
+
+                            </span>
+
+                            {% else %}
+
+                            {{ value|default_if_none:"—" }}
+
+                            {% endif %}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="{{ headers|length|add:1 }}"
+                            class="text-center py-5">
+
+                            <i class="bi bi-inbox fs-2"></i>
+
+                            <p class="mt-2 mb-0">
+                                Không có dữ liệu báo cáo.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="d-flex justify-content-between
+                    align-items-center mt-3">
+
+            <small>
+
+                Trang {{ page.number }}/{{ page.paginator.num_pages }}
+
+            </small>
+
+            <div class="btn-group">
+
+                {% if page.has_previous %}
+
+                <a href="?page={{ page.previous_page_number }}&q={{ keyword|urlencode }}"
+                   class="btn btn-sm btn-outline-secondary">
+
+                    Trước
+
+                </a>
+
+                {% endif %}
+
+                {% if page.has_next %}
+
+                <a href="?page={{ page.next_page_number }}&q={{ keyword|urlencode }}"
+                   class="btn btn-sm btn-outline-secondary">
+
+                    Sau
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

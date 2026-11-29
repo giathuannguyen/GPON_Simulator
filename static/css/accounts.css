@@ -1,0 +1,207 @@
+
+.ac-page {
+    --ac-bg: #ffffff;
+    --ac-text: #1e293b;
+    --ac-muted: #64748b;
+    --ac-border: #e2e8f0;
+
+    width: 100%;
+    color: var(--ac-text);
+    padding-bottom: 24px;
+}
+
+.ac-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ac-heading h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.ac-heading p {
+    color: var(--ac-muted);
+    margin: 0;
+}
+
+.ac-card {
+    background: var(--ac-bg);
+    border: 1px solid var(--ac-border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    height: auto !important;
+    min-height: 0 !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+}
+
+.ac-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.ac-stat {
+    background: var(--ac-bg);
+    border: 1px solid var(--ac-border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.ac-stat i {
+    font-size: 28px;
+}
+
+.ac-stat p {
+    color: var(--ac-muted);
+    margin: 12px 0 5px;
+}
+
+.ac-stat h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.ac-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.ac-filter .form-control,
+.ac-filter .form-select {
+    flex: 1;
+    min-width: 160px;
+}
+
+.ac-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.ac-avatar-large {
+    width: 80px;
+    height: 80px;
+    font-size: 36px;
+}
+
+.ac-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ac-admin {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.ac-technician {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.ac-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ac-inactive {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ac-page .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ac-text);
+    --bs-table-border-color: var(--ac-border);
+    --bs-table-hover-color: var(--ac-text);
+    margin-bottom: 0;
+}
+
+.ac-page th {
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.ac-page td {
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.ac-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ac-field {
+    min-width: 0;
+}
+
+.ac-field label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.ac-help {
+    color: var(--ac-muted);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.ac-page .errorlist {
+    color: #dc2626;
+    font-size: 13px;
+    padding-left: 18px;
+}
+
+.ac-password-card {
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.dark-mode .ac-page,
+[data-bs-theme="dark"] .ac-page {
+    --ac-bg: #1e293b;
+    --ac-text: #e2e8f0;
+    --ac-muted: #94a3b8;
+    --ac-border: #334155;
+}
+
+@media (max-width: 992px) {
+    .ac-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .ac-stats,
+    .ac-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ac-card {
+        padding: 15px;
+    }
+}

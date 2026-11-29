@@ -1,0 +1,357 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trung tâm cảnh báo GPON{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/alerts.css' %}">
+
+<div class="al-page">
+
+    <div class="al-heading">
+
+        <div>
+            <h2>Trung tâm cảnh báo GPON</h2>
+
+            <p>
+                Phát hiện và quản lý cảnh báo hệ thống mạng
+            </p>
+        </div>
+
+        {% if perms.alerts.add_alert and perms.alerts.change_alert %}
+
+        <form method="post"
+              action="{% url 'alerts:scan' %}"
+              id="scanForm">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    id="scanButton"
+                    class="btn btn-primary">
+
+                <i class="bi bi-arrow-repeat"></i>
+                Quét hệ thống
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <div class="al-stats">
+
+        <div class="al-stat">
+
+            <div class="al-icon al-blue">
+                <i class="bi bi-bell"></i>
+            </div>
+
+            <div>
+                <small>Tổng cảnh báo</small>
+                <strong>{{ stats.total }}</strong>
+            </div>
+
+        </div>
+
+        <div class="al-stat">
+
+            <div class="al-icon al-red">
+                <i class="bi bi-exclamation-octagon"></i>
+            </div>
+
+            <div>
+                <small>Nghiêm trọng chưa xử lý</small>
+                <strong>{{ stats.critical }}</strong>
+            </div>
+
+        </div>
+
+        <div class="al-stat">
+
+            <div class="al-icon al-orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+                <small>Đang chờ xử lý</small>
+                <strong>{{ stats.pending }}</strong>
+            </div>
+
+        </div>
+
+        <div class="al-stat">
+
+            <div class="al-icon al-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <small>Đã xử lý</small>
+                <strong>{{ stats.resolved }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BỘ LỌC -->
+
+    <div class="al-card">
+
+        <form method="get" class="al-filter">
+
+            <div>
+
+                <label>Tìm kiếm</label>
+
+                <input type="text"
+                       name="q"
+                       value="{{ keyword }}"
+                       class="form-control"
+                       placeholder="Tên cảnh báo, mã thiết bị...">
+
+            </div>
+
+            <div>
+
+                <label>Mức độ</label>
+
+                <select name="severity"
+                        class="form-select">
+
+                    <option value="">Tất cả</option>
+
+                    {% for value, label in severity_choices %}
+
+                    <option value="{{ value }}"
+                        {% if severity == value %}
+                            selected
+                        {% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label>Trạng thái</label>
+
+                <select name="status"
+                        class="form-select">
+
+                    <option value="">Tất cả</option>
+
+                    {% for value, label in status_choices %}
+
+                    <option value="{{ value }}"
+                        {% if status == value %}
+                            selected
+                        {% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            <a href="{% url 'alerts:index' %}"
+               class="btn btn-outline-secondary">
+
+                Làm mới
+
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- DANH SÁCH -->
+
+    <div class="al-card">
+
+        <h5>Danh sách cảnh báo</h5>
+
+        <div class="table-responsive">
+
+            <table class="al-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Cảnh báo</th>
+                        <th>Mức độ</th>
+                        <th>Khu vực</th>
+                        <th>Nguồn</th>
+                        <th>Trạng thái</th>
+                        <th>Thời gian</th>
+                        <th>Chi tiết</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for alert in page %}
+
+                    <tr>
+
+                        <td>{{ alert.id }}</td>
+
+                        <td>
+
+                            <strong>
+                                {{ alert.title }}
+                            </strong>
+
+                            <div class="al-muted">
+                                {{ alert.device_code }}
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="al-badge al-{{ alert.severity }}">
+
+                                {{ alert.get_severity_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ alert.area.name|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ alert.get_source_display }}
+                        </td>
+
+                        <td>
+
+                            <span class="al-badge al-{{ alert.status }}">
+
+                                {{ alert.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ alert.created_at|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'alerts:detail' alert.id %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center py-5">
+
+                            <i class="bi bi-check-circle
+                                      text-success fs-2"></i>
+
+                            <p class="mt-2 mb-0">
+                                Không có cảnh báo phù hợp.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="al-pagination">
+
+            <span>
+                Trang {{ page.number }}
+                / {{ page.paginator.num_pages }}
+            </span>
+
+            <div class="d-flex gap-2">
+
+                {% if page.has_previous %}
+
+                <a class="btn btn-sm btn-outline-primary"
+                   href="?page={{ page.previous_page_number }}&q={{ keyword|urlencode }}&severity={{ severity|urlencode }}&status={{ status|urlencode }}">
+
+                    Trang trước
+
+                </a>
+
+                {% endif %}
+
+                {% if page.has_next %}
+
+                <a class="btn btn-sm btn-outline-primary"
+                   href="?page={{ page.next_page_number }}&q={{ keyword|urlencode }}&severity={{ severity|urlencode }}&status={{ status|urlencode }}">
+
+                    Trang sau
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="{% static 'js/alerts.js' %}"></script>
+
+{% endblock %}

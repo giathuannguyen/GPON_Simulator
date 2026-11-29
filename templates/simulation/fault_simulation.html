@@ -1,0 +1,306 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mô phỏng sự cố GPON{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/fault.css' %}">
+
+<div class="fs-page"
+     id="faultPage"
+     data-targets-url="{% url 'simulation:fault_targets' %}"
+     data-result-url="{% url 'simulation:fault_result' %}"
+     data-topology-url="{% url 'topology:data' %}">
+<form id="faultCsrfForm" hidden>
+    {% csrf_token %}
+</form>
+    <div class="fs-heading">
+
+        <h2>Mô phỏng sự cố mạng GPON</h2>
+
+        <p>
+            Phân tích phạm vi ảnh hưởng bằng thuật toán BFS
+        </p>
+
+    </div>
+
+    <!-- CẤU HÌNH SỰ CỐ -->
+
+    <div class="fs-card">
+
+        <h5>
+            <i class="bi bi-lightning-charge"></i>
+            Cấu hình kịch bản sự cố
+        </h5>
+
+        <div class="fs-form">
+
+            <div>
+
+                <label>Loại sự cố</label>
+
+                <select id="faultType"
+                        class="form-select">
+
+                    <option value="fiber">
+                        Đứt cáp quang
+                    </option>
+
+                    <option value="olt">
+                        Hỏng OLT
+                    </option>
+
+                    <option value="odf">
+                        Hỏng ODF
+                    </option>
+
+                    <option value="splitter">
+                        Hỏng Splitter
+                    </option>
+
+                    <option value="ont">
+                        Hỏng ONT
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label>Thiết bị hoặc tuyến cáp</label>
+
+                <select id="faultTarget"
+                        class="form-select">
+
+                    <option value="">
+                        Đang tải dữ liệu...
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button id="simulateBtn"
+                    class="btn btn-danger">
+
+                <i class="bi bi-lightning-charge"></i>
+                Mô phỏng
+
+            </button>
+
+            <button id="resetBtn"
+                    class="btn btn-success">
+
+                <i class="bi bi-arrow-clockwise"></i>
+                Khôi phục
+
+            </button>
+
+        </div>
+
+        <div class="fs-note">
+
+            Đây là môi trường mô phỏng.
+            Không thay đổi trạng thái thiết bị gốc.
+
+        </div>
+
+    </div>
+
+    <div id="faultMessage"></div>
+
+    <!-- THỐNG KÊ -->
+
+    <div class="fs-stats">
+
+        <div class="fs-stat">
+
+            <div class="fs-icon fs-blue">
+                <i class="bi bi-router"></i>
+            </div>
+
+            <div>
+                <small>Tổng số ONT</small>
+                <strong id="totalOnt">--</strong>
+            </div>
+
+        </div>
+
+        <div class="fs-stat">
+
+            <div class="fs-icon fs-green">
+                <i class="bi bi-wifi"></i>
+            </div>
+
+            <div>
+                <small>ONT còn kết nối</small>
+                <strong id="onlineOnt">--</strong>
+            </div>
+
+        </div>
+
+        <div class="fs-stat">
+
+            <div class="fs-icon fs-red">
+                <i class="bi bi-wifi-off"></i>
+            </div>
+
+            <div>
+                <small>ONT mới mất kết nối</small>
+                <strong id="affectedOnt">--</strong>
+            </div>
+
+        </div>
+
+        <div class="fs-stat">
+
+            <div class="fs-icon fs-orange">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+                <small>Thuê bao ảnh hưởng</small>
+                <strong id="affectedSubscriber">--</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SƠ ĐỒ -->
+
+    <div class="fs-card">
+
+        <div class="fs-card-header">
+
+            <h5>
+                <i class="bi bi-diagram-3"></i>
+                Sơ đồ mô phỏng sự cố
+            </h5>
+
+            <button id="fitFaultGraph"
+                    class="btn btn-outline-primary">
+
+                Vừa khung
+
+            </button>
+
+        </div>
+
+        <div id="faultGraph"></div>
+
+        <div class="fs-legend">
+
+            <span>
+                <b style="background:#16a34a"></b>
+                ONT hoạt động
+            </span>
+
+            <span>
+                <b style="background:#dc2626"></b>
+                Điểm sự cố
+            </span>
+
+            <span>
+                <b style="background:#f97316"></b>
+                Mất kết nối do sự cố
+            </span>
+
+            <span>
+                <b style="background:#64748b"></b>
+                Không hoạt động
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- BIỂU ĐỒ -->
+
+    <div class="fs-card">
+
+        <h5>
+            <i class="bi bi-pie-chart"></i>
+            Thống kê ảnh hưởng
+        </h5>
+
+        <div class="fs-chart">
+
+            <canvas id="faultChart"></canvas>
+
+        </div>
+
+        <p id="impactSummary"
+           class="text-center mt-3 mb-0">
+
+            Chưa thực hiện mô phỏng.
+
+        </p>
+
+    </div>
+
+    <!-- DANH SÁCH THUÊ BAO -->
+
+    <div class="fs-card">
+
+        <h5>
+            <i class="bi bi-people"></i>
+            Danh sách thuê bao bị ảnh hưởng
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="fs-table">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã thuê bao</th>
+                        <th>Họ tên</th>
+                        <th>Thiết bị ONT</th>
+                        <th>Khu vực</th>
+                        <th>Gói cước</th>
+                        <th>Trạng thái mô phỏng</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="subscriberRows">
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center">
+
+                            Chưa có kết quả mô phỏng.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+<script src="{% static 'js/fault.js' %}"></script>
+
+{% endblock %}

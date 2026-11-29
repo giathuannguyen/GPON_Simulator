@@ -1,0 +1,269 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quản lý tài khoản{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+
+<div class="ac-page">
+
+    <div class="ac-heading">
+
+        <div>
+            <h2>Quản lý tài khoản</h2>
+            <p>Quản lý người dùng hệ thống mạng GPON</p>
+        </div>
+
+        <a href="{% url 'accounts:user_create' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-person-plus"></i>
+            Thêm kỹ thuật viên
+
+        </a>
+
+    </div>
+
+    <div class="ac-stats">
+
+        <div class="ac-stat">
+            <i class="bi bi-people text-primary"></i>
+            <p>Tổng tài khoản</p>
+            <h2>{{ stats.total }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-shield-check text-primary"></i>
+            <p>Quản trị viên</p>
+            <h2>{{ stats.admins }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-person-gear text-warning"></i>
+            <p>Kỹ thuật viên</p>
+            <h2>{{ stats.technicians }}</h2>
+        </div>
+
+        <div class="ac-stat">
+            <i class="bi bi-person-check text-success"></i>
+            <p>Đang hoạt động</p>
+            <h2>{{ stats.active }}</h2>
+        </div>
+
+    </div>
+
+    <div class="ac-card">
+
+        <form method="get" class="ac-filter">
+
+            <input type="text"
+                   name="q"
+                   value="{{ keyword }}"
+                   class="form-control"
+                   placeholder="Tìm tên đăng nhập, họ tên, email...">
+
+            <select name="role" class="form-select">
+
+                <option value="">Tất cả vai trò</option>
+
+                <option value="admin"
+                    {% if role == "admin" %}selected{% endif %}>
+                    Quản trị viên
+                </option>
+
+                <option value="technician"
+                    {% if role == "technician" %}selected{% endif %}>
+                    Kỹ thuật viên
+                </option>
+
+            </select>
+
+            <select name="status" class="form-select">
+
+                <option value="">Tất cả trạng thái</option>
+
+                <option value="active"
+                    {% if status == "active" %}selected{% endif %}>
+                    Hoạt động
+                </option>
+
+                <option value="inactive"
+                    {% if status == "inactive" %}selected{% endif %}>
+                    Đã khóa
+                </option>
+
+            </select>
+
+            <button class="btn btn-primary">
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+            </button>
+
+            <a href="{% url 'accounts:user_list' %}"
+               class="btn btn-outline-secondary">
+                Đặt lại
+            </a>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Tài khoản</th>
+                        <th>Họ và tên</th>
+                        <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Đăng nhập lần cuối</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in page %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="d-flex align-items-center gap-2">
+
+                                <div class="ac-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <strong>{{ item.username }}</strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ item.last_name }} {{ item.first_name }}
+                        </td>
+
+                        <td>{{ item.email|default:"—" }}</td>
+
+                        <td>
+
+                            {% if item.is_superuser %}
+
+                            <span class="ac-badge ac-admin">
+                                Admin
+                            </span>
+
+                            {% else %}
+
+                                {% for group in item.groups.all %}
+
+                                <span class="ac-badge ac-technician">
+                                    {{ group.name }}
+                                </span>
+
+                                {% empty %}
+
+                                Người dùng
+
+                                {% endfor %}
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.is_active %}
+
+                            <span class="ac-badge ac-active">
+                                Hoạt động
+                            </span>
+
+                            {% else %}
+
+                            <span class="ac-badge ac-inactive">
+                                Đã khóa
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ item.last_login|date:"d/m/Y H:i"|default:"Chưa đăng nhập" }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'accounts:user_detail' item.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="text-center py-5">
+                            Không tìm thấy tài khoản.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <small>
+                Trang {{ page.number }}/{{ page.paginator.num_pages }}
+            </small>
+
+            <div class="btn-group">
+
+                {% if page.has_previous %}
+
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="?page={{ page.previous_page_number }}&q={{ keyword|urlencode }}&role={{ role|urlencode }}&status={{ status|urlencode }}">
+                    Trước
+                </a>
+
+                {% endif %}
+
+                {% if page.has_next %}
+
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="?page={{ page.next_page_number }}&q={{ keyword|urlencode }}&role={{ role|urlencode }}&status={{ status|urlencode }}">
+                    Sau
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
